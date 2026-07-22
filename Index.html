@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extempore Showdown Ultimate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --panel-bg: #131c2e;
+            --panel-border: rgba(99, 102, 241, 0.15);
+            --accent-primary: #6366f1;
+            --accent-secondary: #d946ef;
+            --btn-success: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 1.5rem;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #6366f1, #d946ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(0,0,0,0.25);
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+        }
+        .file-upload-wrapper input { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;}
+
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); color: white; }
+        .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .group-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .group-section h3 {
+            margin-bottom: 1rem;
+            padding-left: 0.5rem;
+            border-left: 4px solid var(--accent-primary);
+        }
+        .group-section.group-b h3 { border-left-color: var(--accent-secondary); }
+
+        .match-card {
+            background: linear-gradient(145deg, #16223f, #0f182c);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .match-card:hover { transform: translateY(-2px); border-color: rgba(99, 102, 241, 0.4); }
+
+        .competitor-slot { display: flex; align-items: center; gap: 1rem; width: 42%; pointer-events: none; }
+        .avatar-frame { width: 55px; height: 55px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary)); }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #202b46; }
+        .comp-name { font-weight: 700; font-size: 0.95rem; }
+        .comp-tag { font-size: 0.75rem; color: var(--text-muted); }
+        .vs-divider { font-style: italic; font-weight: 900; color: #334155; }
+
+        /* Fullscreen Modals */
+        .modal-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+        }
+
+        .spotlight-arena { display: flex; justify-content: space-around; align-items: center; width: 100%; max-width: 1200px; margin: auto; }
+        .spotlight-competitor { display: flex; flex-direction: column; align-items: center; width: 40%; text-align: center; gap: 1.5rem; }
+        .spotlight-frame { width: 220px; height: 220px; border-radius: 50%; padding: 6px; background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary)); }
+        .spotlight-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #202b46; }
+        .spotlight-name { font-size: 2.2rem; font-weight: 800; }
+        .spotlight-tag { font-size: 1.2rem; color: var(--accent-secondary); font-weight: 600; }
+        .spotlight-vs { font-size: 4rem; font-weight: 900; color: #334155; }
+        
+        .btn-victory { background: #10b981; color: white; font-size: 1.1rem; padding: 1rem 2rem; border-radius: 50px; width: auto; }
+
+        .celebration-overlay { z-index: 9999; background: rgba(5, 7, 12, 0.98); display: none; flex-direction: column; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; }
+        .huge-avatar-frame { width: 180px; height: 180px; margin: 0 auto 1.5rem; position: relative; border-radius: 50%; padding: 6px; background: linear-gradient(45deg, #ffd700, #ff8800); }
+        .winner-hails { font-size: 3rem; font-weight: 900; margin-bottom: 0.5rem; text-align: center; }
+        .confetti { position: absolute; width: 12px; height: 12px; animation: fall 3s linear infinite; }
+        @keyframes fall { 0% { transform: translateY(-5vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <header>
+            <div class="logo"><i class="fa-solid fa-microphone-lines"></i> EXTEMPORE SHOWDOWN PRO</div>
+            <div id="stats" style="font-size: 0.85rem; color: var(--text-muted);">0 Students Registered</div>
+        </header>
+
+        <div class="panel" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+                <h2><i class="fa-solid fa-user-plus"></i> Registration</h2>
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="stuName" required placeholder="Enter name...">
+                    </div>
+                    <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                        <div>
+                            <label>Class</label>
+                            <select id="stuClass">
+                                <option value="8">Class 8</option>
+                                <option value="9">Class 9</option>
+                                <option value="10">Class 10</option>
+                                <option value="11">Class 11</option>
+                                <option value="12">Class 12</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Section</label>
+                            <select id="stuSection">
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Photo</label>
+                        <div class="file-upload-wrapper">
+                            <i class="fa-solid fa-camera"></i>
+                            <p id="fileLabel" style="font-size: 0.75rem;">Tap to choose photo</p>
+                            <input type="file" id="stuPhoto" accept="image/*">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Student</button>
+                </form>
+            </div>
+            <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+                <button id="makeMatchesBtn" class="btn-secondary"><i class="fa-solid fa-diagram-next"></i> Generate Brackets</button>
+                <button id="clearDataBtn" class="btn-secondary" style="background: #991b1b; color: white;"><i class="fa-solid fa-trash-can"></i> Reset Tournament</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2><i class="fa-solid fa-trophy"></i> Live Tournament Canvas</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">👉 Click a card to expand to Fullscreen Stage Mode.</p>
+            
+            <div class="group-container">
+                <div class="group-section">
+                    <h3>Group A (Classes 8-9)</h3>
+                    <div id="groupAMatches"></div>
+                </div>
+                <div class="group-section">
+                    <h3>Group B (Classes 10-12)</h3>
+                    <div id="groupBMatches"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-layer" id="spotlightOverlay">
+        <div style="text-align: center;">
+            <span id="spotlightGroupTag" style="letter-spacing: 2px; color: var(--text-muted); font-weight: bold;">ARENA</span>
+            <h2 style="font-size: 2.5rem;">🎤 Spotlight Stage</h2>
+        </div>
+        <div class="spotlight-arena">
+            <div class="spotlight-competitor">
+                <div class="spotlight-frame"><img src="" id="sp1Img" class="spotlight-img"></div>
+                <div>
+                    <div class="spotlight-name" id="sp1Name">Player One</div>
+                    <div class="spotlight-tag" id="sp1Meta">Class</div>
+                </div>
+                <button class="btn-victory" id="sp1WinBtn"><i class="fa-solid fa-crown"></i> Declare Winner</button>
+            </div>
+            <div class="spotlight-vs">VS</div>
+            <div class="spotlight-competitor">
+                <div class="spotlight-frame"><img src="" id="sp2Img" class="spotlight-img"></div>
+                <div>
+                    <div class="spotlight-name" id="sp2Name">Player Two</div>
+                    <div class="spotlight-tag" id="sp2Meta">Class</div>
+                </div>
+                <button class="btn-victory" id="sp2WinBtn"><i class="fa-solid fa-crown"></i> Declare Winner</button>
+            </div>
+        </div>
+        <button class="btn-secondary" onclick="closeSpotlight()" style="width: auto; margin: 0 auto; padding: 0.75rem 2rem;">Exit Stage</button>
+    </div>
+
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="winner-podium">
+            <div class="huge-avatar-frame"><img src="" id="winnerImg" style="width:100%; height:100%; border-radius:50%; object-fit:cover;"></div>
+            <h1 class="winner-hails" id="winnerName">WINNER</h1>
+            <p id="winnerMeta" style="color:#a7f3d0; font-size:1.3rem; margin-bottom:2rem; text-align:center;">CHAMPION</p>
+            <button onclick="closeCelebration()" class="btn-primary" style="width: auto; margin: 0 auto; padding: 0.75rem 2rem;">Next Match</button>
+        </div>
+    </div>
+
+    <script>
+        // Database Core Engine (IndexedDB setup for unlimited storage space)
+        let db;
+        const request = indexedDB.open("ExtemporeDatabase", 1);
+        
+        request.onupgradeneeded = function(e) {
+            db = e.target.result;
+            db.createObjectStore("stateStore");
+        };
+
+        request.onsuccess = function(e) {
+            db = e.target.result;
+            loadSystemData();
+        };
+
+        let appState = { roster: [], groupAMatches: [], groupBMatches: [] };
+
+        function loadSystemData() {
+            const transaction = db.transaction(["stateStore"], "readonly");
+            const store = transaction.objectStore("stateStore");
+            const getReq = store.get("current_state");
+            
+            getReq.onsuccess = function() {
+                if(getReq.result) {
+                    appState = getReq.result;
+                    renderDomCanvas();
+                    updateStatsBar();
+                }
+            };
+        }
+
+        function persistData() {
+            const transaction = db.transaction(["stateStore"], "readwrite");
+            const store = transaction.objectStore("stateStore");
+            store.put(appState, "current_state");
+            updateStatsBar();
+        }
+
+        let tempPhotoBase64 = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
+        
+        document.getElementById('stuPhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                document.getElementById('fileLabel').innerText = file.name;
+                const reader = new FileReader();
+                reader.onload = function(event) { tempPhotoBase64 = event.target.result; };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            appState.roster.push({
+                id: Date.now(),
+                name: document.getElementById('stuName').value,
+                class: parseInt(document.getElementById('stuClass').value),
+                section: document.getElementById('stuSection').value,
+                photo: tempPhotoBase64
+            });
+            persistData();
+            this.reset();
+            document.getElementById('fileLabel').innerText = "Tap to choose photo";
+            tempPhotoBase64 = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
+        });
+
+        document.getElementById('makeMatchesBtn').addEventListener('click', function() {
+            if(appState.roster.length < 2) return alert("Add at least 2 students.");
+
+            const grpA = appState.roster.filter(s => s.class === 8 || s.class === 9);
+            const grpB = appState.roster.filter(s => s.class >= 10 && s.class <= 12);
+
+            appState.groupAMatches = generateBalancedMatches(grpA);
+            appState.groupBMatches = generateBalancedMatches(grpB);
+
+            persistData();
+            renderDomCanvas();
+        });
+
+        function generateBalancedMatches(list) {
+            let pairs = [];
+            for(let i = 0; i < list.length; i += 2) {
+                if(list[i+1]) {
+                    pairs.push({ p1: list[i], p2: list[i+1] });
+                } else {
+                    pairs.push({ p1: list[i], p2: { name: "BYE / Walkover", class: "", section: "", photo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%2364748b'><circle cx='50' cy='50' r='40'/></svg>", isBye: true } });
+                }
+            }
+            return pairs;
+        }
+
+        function renderDomCanvas() {
+            const cA = document.getElementById('groupAMatches');
+            const cB = document.getElementById('groupBMatches');
+            cA.innerHTML = ''; cB.innerHTML = '';
+
+            appState.groupAMatches.forEach((m, idx) => cA.appendChild(createCard(m, idx, 'A')));
+            appState.groupBMatches.forEach((m, idx) => cB.appendChild(createCard(m, idx, 'B')));
+        }
+
+        function createCard(match, index, grp) {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.onclick = () => openSpotlight(grp, index);
+            card.innerHTML = `
+                <div class="competitor-slot">
+                    <div class="avatar-frame"><img src="${match.p1.photo}" class="avatar-img"></div>
+                    <div><div class="comp-name">${match.p1.name}</div><div class="comp-tag">${match.p1.class?'Class '+match.p1.class+'-'+match.p1.section:''}</div></div>
+                </div>
+                <div class="vs-divider">VS</div>
+                <div class="competitor-slot" style="justify-content: flex-end; text-align: right;">
+                    <div><div class="comp-name">${match.p2.name}</div><div class="comp-tag">${match.p2.class?'Class '+match.p2.class+'-'+match.p2.section:''}</div></div>
+                    <div class="avatar-frame" style="margin-left:1rem;"><img src="${match.p2.photo}" class="avatar-img"></div>
+                </div>
+            `;
+            return card;
+        }
+
+        function openSpotlight(group, index) {
+            const list = (group === 'A') ? appState.groupAMatches : appState.groupBMatches;
+            const match = list[index];
+
+            document.getElementById('spotlightGroupTag').innerText = `GROUP ${group} ARENA`;
+            document.getElementById('sp1Img').src = match.p1.photo;
+            document.getElementById('sp1Name').innerText = match.p1.name;
+            document.getElementById('sp1Meta').innerText = match.p1.class ? `Class ${match.p1.class}-${match.p1.section}` : '';
+
+            document.getElementById('sp2Img').src = match.p2.photo;
+            document.getElementById('sp2Name').innerText = match.p2.name;
+            document.getElementById('sp2Meta').innerText = match.p2.class ? `Class ${match.p2.class}-${match.p2.section}` : '';
+
+            document.getElementById('sp1WinBtn').onclick = () => declareWinner(group, index, 'p1');
+            document.getElementById('sp2WinBtn').onclick = () => declareWinner(group, index, 'p2');
+            document.getElementById('sp2WinBtn').style.display = match.p2.isBye ? 'none' : 'inline-block';
+
+            document.getElementById('spotlightOverlay').style.display = 'flex';
+        }
+
+        function closeSpotlight() { document.getElementById('spotlightOverlay').style.display = 'none'; }
+
+        function declareWinner(group, index, key) {
+            const list = (group === 'A') ? appState.groupAMatches : appState.groupBMatches;
+            const winner = list[index][key];
+
+            closeSpotlight();
+            triggerHype(winner, group);
+
+            list.splice(index, 1);
+            if(list.length > 0) {
+                list.push({ p1: winner, p2: { name: "Awaiting Challenger...", class: "", section: "", photo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='%2364748b'><circle cx='50' cy='50' r='40'/></svg>", isBye: true } });
+            }
+
+            persistData();
+            renderDomCanvas();
+        }
+
+        function triggerHype(profile, group) {
+            const overlay = document.getElementById('celebrationOverlay');
+            document.getElementById('winnerImg').src = profile.photo;
+            document.getElementById('winnerName').innerText = profile.name.toUpperCase();
+            document.getElementById('winnerMeta').innerText = `ADVANCING IN GROUP ${group} (Class ${profile.class}-${profile.section})`;
+            overlay.style.display = 'flex';
+
+            for(let i=0; i<50; i++) {
+                let p = document.createElement('div');
+                p.className = 'confetti';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.backgroundColor = ['#ffd700','#d946ef','#6366f1','#10b981'][Math.floor(Math.random()*4)];
+                p.style.animationDelay = Math.random() * 2 + 's';
+                overlay.appendChild(p);
+            }
+        }
+
+        function closeCelebration() {
+            const overlay = document.getElementById('celebrationOverlay');
+            overlay.style.display = 'none';
+            overlay.querySelectorAll('.confetti').forEach(c => c.remove());
+        }
+
+        function updateStatsBar() {
+            document.getElementById('stats').innerText = `${appState.roster.length} Students Registered`;
+        }
+
+        document.getElementById('clearDataBtn').addEventListener('click', function() {
+            if(confirm("Reset database fully? All student records will be removed.")) {
+                appState = { roster: [], groupAMatches: [], groupBMatches: [] };
+                persistData();
+                renderDomCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
